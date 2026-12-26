@@ -374,41 +374,90 @@ auth.onAuthStateChanged(async user=>{
   document.getElementById("authSection").classList.remove("hidden");
  }
 });
-</script>
-  <button id="setupWorkspaceBtn" style="position:fixed;bottom:90px;right:15px;z-index:9999;padding:14px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-weight:bold">Setup My Workspace</button>
+<button id="ownerBtn" style="position:fixed;bottom:90px;right:15px;z-index:9998;padding:14px 18px;background:#111827;color:#fff;border:0;border-radius:14px;font-weight:bold;box-shadow:0 8px 20px rgba(0,0,0,.3)">👑 Owner Panel</button>
+<div id="ownerPanel" style="display:none;position:fixed;inset:0;z-index:9999;background:#f3f4f6;overflow:auto;font-family:Arial,sans-serif">
+ <div style="background:linear-gradient(135deg,#111827,#1d4ed8);color:#fff;padding:22px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <div><div style="font-size:24px;font-weight:bold">👑 Owner Panel</div><div style="opacity:.85">EngineerTrack Control Centre</div></div>
+   <button onclick="document.getElementById('ownerPanel').style.display='none'" style="background:#fff;color:#111;border:0;padding:10px 14px;border-radius:10px;font-weight:bold">Close ✕</button>
+  </div>
+  <div id="ownerStats" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px"></div>
+ </div>
+ <div style="padding:16px">
+  <input id="ownerSearch" placeholder="🔍 Search name or email..." style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #d1d5db;border-radius:12px;font-size:16px">
+  <div style="display:flex;gap:10px;margin:14px 0">
+   <button id="tabUsers" style="flex:1;padding:13px;border:0;border-radius:12px;background:#1d4ed8;color:#fff;font-weight:bold">Users</button>
+   <button id="tabWs" style="flex:1;padding:13px;border:0;border-radius:12px;background:#e5e7eb;font-weight:bold">Workspaces</button>
+  </div>
+  <div id="ownerList">Loading...</div>
+ </div>
+</div>
 <script>
-document.getElementById("setupWorkspaceBtn").onclick=async()=>{
- const user=firebase.auth().currentUser;
- if(!user)return alert("Login first");
- const btn=document.getElementById("setupWorkspaceBtn");
- btn.textContent="Creating...";btn.disabled=true;
- try{
-  const userRef=db.collection("users").doc(user.uid);
-  const snap=await userRef.get();
-  const profile=snap.exists?snap.data():{};
-  if(profile.workspaceId)return alert("Workspace already exists: "+profile.workspaceId);
-  const trialEnd=new Date(Date.now()+14*24*60*60*1000);
-  const wsRef=db.collection("workspaces").doc();
-  await wsRef.set({
-   name:"KE EngineerTrack",workspaceName:"KE EngineerTrack",
-   ownerId:user.uid,ownerEmail:user.email,createdBy:user.uid,
-   plan:"trial",subscriptionPlan:"trial",status:"trial",subscriptionStatus:"trial",
-   trialEndsAt:firebase.firestore.Timestamp.fromDate(trialEnd),
-   trialEndDate:firebase.firestore.Timestamp.fromDate(trialEnd),
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await userRef.set({
-   name:profile.name||"Kyeyune Edwin",email:user.email,role:"owner",status:"approved",
-   workspaceId:wsRef.id,workspaceName:"KE EngineerTrack",
-   accountType:"owner",type:"owner",
-   plan:"trial",subscriptionPlan:"trial",subscriptionStatus:"trial",
-   trialEndsAt:firebase.firestore.Timestamp.fromDate(trialEnd),
-   trialEndDate:firebase.firestore.Timestamp.fromDate(trialEnd)
-  },{merge:true});
-  alert("Workspace created successfully");
-  location.reload();
- }catch(e){alert(e.message);btn.textContent="Setup My Workspace";btn.disabled=false;}
-};
+let ownerUsers=[],ownerWs=[],ownerTab="users";
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate=v=>{try{const d=v&&v.toDate?v.toDate():new Date(v);return isNaN(d)?"-":d.toLocaleDateString()}catch(e){return "-"}};
+async function loadOwner(){
+ document.getElementById("ownerList").innerHTML="Loading...";
+ const [u,w]=await Promise.all([db.collection("users").get(),db.collection("workspaces").get()]);
+ ownerUsers=u.docs.map(d=>({id:d.id,...d.data()}));
+ ownerWs=w.docs.map(d=>({id:d.id,...d.data()}));
+ const trial=ownerUsers.filter(x=>(x.plan||x.subscriptionPlan)==="trial").length;
+ const paid=ownerUsers.filter(x=>["paid","pro","active"].includes(x.plan||x.subscriptionPlan||x.subscriptionStatus)).length;
+ const stat=(t,n,c)=>`<div style="background:rgba(255,255,255,.14);padding:16px;border-radius:16px"><div style="font-size:28px;font-weight:bold">${n}</div><div>${t}</div></div>`;
+ document.getElementById("ownerStats").innerHTML=stat("👥 Users",ownerUsers.length)+stat("🏢 Workspaces",ownerWs.length)+stat("⏳ On Trial",trial)+stat("💰 Paid",paid);
+ renderOwner();
+}
+function renderOwner(){
+ const q=document.getElementById("ownerSearch").value.toLowerCase();
+ const data=(ownerTab==="users"?ownerUsers:ownerWs).filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+ document.getElementById("tabUsers").style.background=ownerTab==="users"?"#1d4ed8":"#e5e7eb";
+ document.getElementById("tabUsers").style.color=ownerTab==="users"?"#fff":"#111";
+ document.getElementById("tabWs").style.background=ownerTab==="ws"?"#1d4ed8":"#e5e7eb";
+ document.getElementById("tabWs").style.color=ownerTab==="ws"?"#fff":"#111";
+ if(!data.length)return document.getElementById("ownerList").innerHTML="<p>No records found.</p>";
+ document.getElementById("ownerList").innerHTML=data.map(x=>{
+  const title=ownerTab==="users"?(x.name||"No name"):(x.name||x.workspaceName||"Workspace");
+  const sub=ownerTab==="users"?(x.email||""):(x.ownerEmail||"");
+  const plan=x.plan||x.subscriptionPlan||"-",status=x.status||x.subscriptionStatus||"-";
+  return `<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)">
+   <div style="font-size:18px;font-weight:bold">${esc(title)}</div>
+   <div style="color:#6b7280;margin:4px 0">${esc(sub)}</div>
+   <div style="margin:8px 0"><span style="background:#dbeafe;padding:5px 10px;border-radius:20px;font-size:13px">${esc(plan)}</span>
+   <span style="background:#dcfce7;padding:5px 10px;border-radius:20px;font-size:13px">${esc(status)}</span></div>
+   <div style="color:#374151;font-size:14px">Trial ends: <b>${fmtDate(x.trialEndsAt||x.trialEndDate)}</b></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+    <button onclick="ownerAction('${x.id}','approve')" style="padding:11px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:bold">✅ Approve</button>
+    <button onclick="ownerAction('${x.id}','paid')" style="padding:11px;border:0;border-radius:10px;background:#f59e0b;color:#fff;font-weight:bold">💰 Make Paid</button>
+    <button onclick="ownerAction('${x.id}','extend')" style="padding:11px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:bold">⏳ +14 Days Trial</button>
+    <button onclick="ownerAction('${x.id}','suspend')" style="padding:11px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-weight:bold">⛔ Suspend</button>
+   </div></div>`}).join("");
+}
+async function ownerAction(id,action){
+ if(!confirm("Confirm: "+action+" ?"))return;
+ const col=ownerTab==="users"?"users":"workspaces";
+ const ref=db.collection(col).doc(id),snap=await ref.get(),x=snap.data()||{};
+ let data={};
+ if(action==="approve")data={status:"approved"};
+ if(action==="suspend")data={status:"suspended",subscriptionStatus:"suspended"};
+ if(action==="paid")data={plan:"paid",subscriptionPlan:"paid",subscriptionStatus:"active",status:ownerTab==="users"?"approved":"active"};
+ if(action==="extend"){
+  let end=x.trialEndsAt&&x.trialEndsAt.toDate?x.trialEndsAt.toDate():new Date();
+  if(end<new Date())end=new Date();
+  end=new Date(end.getTime()+14*24*60*60*1000);
+  const ts=firebase.firestore.Timestamp.fromDate(end);
+  data={plan:"trial",subscriptionPlan:"trial",subscriptionStatus:"trial",trialEndsAt:ts,trialEndDate:ts};
+  if(ownerTab==="users")data.status="approved";else data.status="trial";
+ }
+ await ref.update(data);
+ const otherId=ownerTab==="users"?x.workspaceId:null;
+ if(otherId)await db.collection("workspaces").doc(otherId).update(data).catch(()=>{});
+ alert("Done ✅");loadOwner();
+}
+document.getElementById("ownerBtn").onclick=()=>{document.getElementById("ownerPanel").style.display="block";loadOwner().catch(e=>alert(e.message))};
+document.getElementById("tabUsers").onclick=()=>{ownerTab="users";renderOwner()};
+document.getElementById("tabWs").onclick=()=>{ownerTab="ws";renderOwner()};
+document.getElementById("ownerSearch").oninput=renderOwner;
 </script>
+
 </body>
 </html>
