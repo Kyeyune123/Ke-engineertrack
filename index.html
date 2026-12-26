@@ -375,5 +375,40 @@ auth.onAuthStateChanged(async user=>{
  }
 });
 </script>
+  <button id="setupWorkspaceBtn" style="position:fixed;bottom:90px;right:15px;z-index:9999;padding:14px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-weight:bold">Setup My Workspace</button>
+<script>
+document.getElementById("setupWorkspaceBtn").onclick=async()=>{
+ const user=firebase.auth().currentUser;
+ if(!user)return alert("Login first");
+ const btn=document.getElementById("setupWorkspaceBtn");
+ btn.textContent="Creating...";btn.disabled=true;
+ try{
+  const userRef=db.collection("users").doc(user.uid);
+  const snap=await userRef.get();
+  const profile=snap.exists?snap.data():{};
+  if(profile.workspaceId)return alert("Workspace already exists: "+profile.workspaceId);
+  const trialEnd=new Date(Date.now()+14*24*60*60*1000);
+  const wsRef=db.collection("workspaces").doc();
+  await wsRef.set({
+   name:"KE EngineerTrack",workspaceName:"KE EngineerTrack",
+   ownerId:user.uid,ownerEmail:user.email,createdBy:user.uid,
+   plan:"trial",subscriptionPlan:"trial",status:"trial",subscriptionStatus:"trial",
+   trialEndsAt:firebase.firestore.Timestamp.fromDate(trialEnd),
+   trialEndDate:firebase.firestore.Timestamp.fromDate(trialEnd),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await userRef.set({
+   name:profile.name||"Kyeyune Edwin",email:user.email,role:"owner",status:"approved",
+   workspaceId:wsRef.id,workspaceName:"KE EngineerTrack",
+   accountType:"owner",type:"owner",
+   plan:"trial",subscriptionPlan:"trial",subscriptionStatus:"trial",
+   trialEndsAt:firebase.firestore.Timestamp.fromDate(trialEnd),
+   trialEndDate:firebase.firestore.Timestamp.fromDate(trialEnd)
+  },{merge:true});
+  alert("Workspace created successfully");
+  location.reload();
+ }catch(e){alert(e.message);btn.textContent="Setup My Workspace";btn.disabled=false;}
+};
+</script>
 </body>
 </html>
