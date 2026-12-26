@@ -3,439 +3,375 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KE EngineerTrack</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f1f5fb;color:#14294d;font-family:Arial,sans-serif}
-header{background:linear-gradient(120deg,#10264f,#1769ff,#00a6a6);color:white;padding:25px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-header h1{margin:0;font-size:25px}
-header p{margin:6px 0}
-main{max-width:1150px;margin:25px auto;padding:0 15px}
-.panel{background:white;border:1px solid #e1e8f3;border-radius:15px;padding:20px;margin-bottom:18px;box-shadow:0 5px 20px #10264f0a}
-h2,h3{margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-input,select,textarea,button{width:100%;padding:12px;margin:5px 0;border:1px solid #cbd6e6;border-radius:8px;font-size:15px}
-button{background:#1769ff;color:white;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#eaf1ff;color:#174b9b}
-button.danger{background:#b42318}
-.small{font-size:13px;color:#71809a}
-.hidden{display:none!important}
-.stat{font-size:28px;font-weight:bold;color:#1769ff}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
-.tabs button{width:auto}
-.item{border:1px solid #e1e8f3;border-radius:10px;padding:13px;margin:9px 0}
-#notice{display:none;background:#fff3d0;padding:13px;border-radius:9px;margin-bottom:15px}
-footer{text-align:center;padding:25px;color:#71809a}
-</style>
-</head>
-<body>
-
-<header>
- <div>
-  <h1>KE EngineerTrack</h1>
-  <p>Engineering Management & Accountability</p>
- </div>
- <div id="who"></div>
-</header>
-
-<main>
-<div id="notice"></div>
-
-<section id="auth" class="panel">
-<h2>Welcome to KE EngineerTrack</h2>
-<p class="small">Manage engineering companies, projects and professional work.</p>
-
-<div class="grid">
-<div>
-<h3>Create Account</h3>
-<input id="regName" placeholder="Full name">
-<input id="regEmail" type="email" placeholder="Email address">
-<input id="regPass" type="password" placeholder="Password">
-<select id="regType">
-<option value="company">Engineering Company</option>
-<option value="individual">Individual Engineer</option>
-</select>
-<input id="regOrg" placeholder="Company / Workspace Name">
-<button id="registerBtn">Register - Start 14 Day Trial</button>
-</div>
-
-<div>
-<h3>Login</h3>
-<input id="loginEmail" type="email" placeholder="Email address">
-<input id="loginPass" type="password" placeholder="Password">
-<button id="loginBtn">Login</button>
-<button class="secondary" id="resetBtn">Forgot Password?</button>
-</div>
-</div>
-</section>
-
-<section id="app" class="hidden">
-
-<div class="panel">
-<div class="grid">
-<div>
-<div class="small">Workspace</div>
-<h2 id="workspaceName">My Workspace</h2>
-<div id="workspaceType" class="small"></div>
-</div>
-<div>
-<div class="small">Subscription</div>
-<h3 id="subscription">Trial</h3>
-<div id="trialInfo" class="small"></div>
-</div>
-<div>
-<div class="small">Projects</div>
-<div class="stat" id="projectCount">0</div>
-</div>
-<div>
-<div class="small">Account</div>
-<div id="accountEmail" class="small"></div>
-<button class="secondary" id="logoutBtn">Log Out</button>
-</div>
-</div>
-</div>
-
-<div class="tabs">
-<button data-tab="projects">Projects</button>
-<button data-tab="team">Team</button>
-<button data-tab="operations">Operations</button>
-<button data-tab="finance">Finance</button>
-<button data-tab="reports">Reports</button>
-<button data-tab="owner" id="ownerTab" class="hidden">Owner Panel</button>
-</div>
-
-<section id="tab-projects" class="panel">
-<h2>Project Management</h2>
-<div class="grid">
-<input id="projectName" placeholder="Project Name">
-<input id="projectClient" placeholder="Client / Location">
-<input id="projectDeadline" type="date">
-<button id="addProjectBtn">Add Project</button>
-</div>
-<div id="projectsList"></div>
-</section>
-
-<section id="tab-team" class="panel hidden">
-<h2>Team Management</h2>
-<p>Team member invitations, roles and responsibilities will be enabled in the next backend module.</p>
-</section>
-
-<section id="tab-operations" class="panel hidden">
-<h2>Engineering Operations</h2>
-<div class="item">Site activities and daily work records</div>
-<div class="item">Equipment management</div>
-<div class="item">Materials management</div>
-<div class="item">Work progress monitoring</div>
-<p class="small">These operational records require their backend modules before use.</p>
-</section>
-
-<section id="tab-finance" class="panel hidden">
-<h2>Finance Management</h2>
-<div class="item">Project budgets</div>
-<div class="item">Expenses and payments</div>
-<div class="item">Financial approvals</div>
-<p class="small">Finance recording and approval workflows are not yet connected.</p>
-</section>
-
-<section id="tab-reports" class="panel hidden">
-<h2>Reports & Accountability</h2>
-<p>Project and operational reports will appear here as their modules are implemented.</p>
-<button class="secondary" onclick="window.print()">Print Dashboard</button>
-</section>
-
-<section id="tab-owner" class="panel hidden">
-<h2>KE EngineerTrack Platform Owner</h2>
-<p>Exclusive platform administration.</p>
-<button id="refreshOwnerBtn">Refresh Customer Accounts</button>
-<div id="ownerList"></div>
-</section>
-
-</section>
-</main>
-
-<footer>KE EngineerTrack | Engineering Management System</footer>
-
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
+header{background:linear-gradient(120deg,#102b62,#075cff,#08a6a6);color:white;padding:25px 18px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0}
+main{max-width:1050px;margin:25px auto;padding:0 14px}
+.card{background:white;border-radius:14px;padding:20px;margin-bottom:17px;box-shadow:0 4px 18px #102b6212}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+button{background:#075cff;color:white;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+button.secondary{background:#e2e8f0;color:#172554}
+button.danger{background:#dc2626}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px}
+.stat{background:#eff6ff;padding:18px;border-radius:12px}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}
+nav button{flex:1;min-width:100px}
+small{color:#64748b}
+#message{padding:12px;border-radius:8px;margin:12px 0;display:none}
+.good{background:#dcfce7;color:#166534}
+.bad{background:#fee2e2;color:#991b1b}
+.item{padding:12px;border-bottom:1px solid #e2e8f0}
+footer{text-align:center;color:#64748b;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>KE EngineerTrack</h1>
+<p>Engineering Management • Projects • Accountability</p>
+</header>
+
+<main>
+<div id="message"></div>
+
+<section id="authSection" class="card">
+<h2>Welcome to KE EngineerTrack</h2>
+<p>Register your engineering company or create an individual engineer account.</p>
+
+<nav>
+<button onclick="showAuth('register')">Register</button>
+<button class="secondary" onclick="showAuth('login')">Login</button>
+</nav>
+
+<div id="registerBox">
+<h3>Create account</h3>
+<label>Account type</label>
+<select id="accountType">
+<option value="company">Engineering company</option>
+<option value="individual">Individual engineer</option>
+</select>
+<input id="regName" placeholder="Your full name" autocomplete="name">
+<input id="companyName" placeholder="Company name (for company accounts)">
+<input id="regEmail" type="email" placeholder="Email address" autocomplete="email">
+<input id="regPassword" type="password" placeholder="Create password (at least 6 characters)" autocomplete="new-password">
+<button onclick="register()">Create account</button>
+</div>
+
+<div id="loginBox" class="hidden">
+<h3>Login</h3>
+<input id="loginEmail" type="email" placeholder="Email address" autocomplete="email">
+<input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="resetPassword()">Forgot password?</button>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+<div>
+<h2 id="welcome">Dashboard</h2>
+<p id="accountInfo"></p>
+</div>
+<button class="danger" onclick="logout()">Log out</button>
+</div>
+<nav>
+<button onclick="showTab('home')">Overview</button>
+<button onclick="showTab('projects')">Projects</button>
+<button onclick="showTab('profile')">My profile</button>
+<button id="ownerButton" class="hidden" onclick="showTab('owner')">Owner panel</button>
+</nav>
+</div>
+
+<div id="homeTab">
+<div class="grid">
+<div class="stat">Account type<strong id="typeStat">—</strong></div>
+<div class="stat">Trial status<strong id="trialStat">—</strong></div>
+<div class="stat">Projects<strong id="projectCount">0</strong></div>
+</div>
+<div class="card">
+<h3>Welcome to your engineering workspace</h3>
+<p>Manage projects and keep engineering activities organised and accountable.</p>
+</div>
+</div>
+
+<div id="projectsTab" class="hidden">
+<div class="card">
+<h2>Project management</h2>
+<input id="projectName" placeholder="Project name">
+<input id="projectLocation" placeholder="Project location">
+<textarea id="projectDescription" placeholder="Project description"></textarea>
+<button onclick="addProject()">Save project</button>
+</div>
+<div class="card">
+<h3>Saved projects</h3>
+<div id="projectList">Loading projects...</div>
+</div>
+</div>
+
+<div id="profileTab" class="hidden">
+<div class="card">
+<h2>My profile</h2>
+<p id="profileDetails"></p>
+</div>
+</div>
+
+<div id="ownerTab" class="hidden">
+<div class="card">
+<h2>KE EngineerTrack Owner Panel</h2>
+<p>Platform owner account: kyeyuneedwin93@gmail.com</p>
+<p>Owner privileges must also be enforced by Firestore security rules and trusted backend configuration.</p>
+<button onclick="loadOwnerStats()">Refresh platform statistics</button>
+<div id="ownerStats"></div>
+</div>
+</div>
+</section>
+</main>
+
+<footer>KE EngineerTrack © 2026 | Engineering with accountability</footer>
 
 <script>
+// KE ENGINEERTRACK FIREBASE CONFIGURATION
 const firebaseConfig = {
- apiKey:"AIzaSyDhT9PYw48d_BRdno4L_uj1CLqfWc5_nFk",
- authDomain:"ke-engineertrack.firebaseapp.com",
- projectId:"ke-engineertrack",
- storageBucket:"ke-engineertrack.firebasestorage.app",
- messagingSenderId:"685538472827",
- appId:"1:685538472827:web:c3ef6dec2edf05982843de"
+  apiKey: "AIzaSyDhT9PYw48d_BRdno4L_uj1CLqfWc5_nFk",
+  authDomain: "ke-engineertrack.firebaseapp.com",
+  projectId: "ke-engineertrack",
+  storageBucket: "ke-engineertrack.firebasestorage.app",
+  messagingSenderId: "685538472827",
+  appId: "1:685538472827:web:c3ef6dec2edf05982843de"
 };
 
 firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 
-const auth=firebase.auth();
-const db=firebase.firestore();
-const functions=firebase.app().functions("europe-west1");
+const OWNER_EMAIL = "kyeyuneedwin93@gmail.com";
+let currentUser = null;
+let currentProfile = null;
+let workspaceId = null;
 
-const $=id=>document.getElementById(id);
-let currentWorkspace=null;
-
-function notice(message,error=false){
- $("notice").style.display="block";
- $("notice").textContent=message;
- $("notice").style.background=error?"#fde8e7":"#fff3d0";
- $("notice").style.color=error?"#8c1d18":"#654b00";
+function message(text, success=false){
+ const el=document.getElementById("message");
+ el.textContent=text;
+ el.className=success?"good":"bad";
+ el.style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-
-async function callFunction(name,data={}){
- const result=await functions.httpsCallable(name)(data);
- return result.data;
+function showAuth(which){
+ document.getElementById("registerBox").classList.toggle("hidden",which!=="register");
+ document.getElementById("loginBox").classList.toggle("hidden",which!=="login");
 }
-
-function showAuth(){
- $("auth").classList.remove("hidden");
- $("app").classList.add("hidden");
- $("who").textContent="";
-}
-
-function showApp(){
- $("auth").classList.add("hidden");
- $("app").classList.remove("hidden");
- $("who").textContent=auth.currentUser.email;
-}
-
-// REGISTRATION
-$("registerBtn").onclick=async()=>{
- try{
-  const name=$("regName").value.trim();
-  const email=$("regEmail").value.trim();
-  const password=$("regPass").value;
-  const workspaceName=$("regOrg").value.trim();
-  const workspaceType=$("regType").value;
-
-  if(!name||!email||!workspaceName||password.length<6){
-   throw Error("Complete all fields. Password must have at least 6 characters.");
-  }
-
-  const credential=await auth.createUserWithEmailAndPassword(email,password);
-
-  await credential.user.updateProfile({displayName:name});
-
-  await callFunction("initializeWorkspace",{
-   name,
-   workspaceName,
-   workspaceType
-  });
-
-  notice("Registration successful. Your 14-day trial has started.");
-  await loadWorkspace(credential.user);
-
- }catch(error){
-  notice(error.message,true);
- }
-};
-
-// LOGIN
-$("loginBtn").onclick=async()=>{
- try{
-  await auth.signInWithEmailAndPassword(
-   $("loginEmail").value.trim(),
-   $("loginPass").value
-  );
- }catch(error){
-  notice(error.message,true);
- }
-};
-
-// PASSWORD RESET
-$("resetBtn").onclick=async()=>{
- try{
-  const email=$("loginEmail").value.trim();
-  if(!email)throw Error("Enter your email first.");
-  await auth.sendPasswordResetEmail(email);
-  notice("Password reset email sent.");
- }catch(error){
-  notice(error.message,true);
- }
-};
-
-// LOGOUT
-$("logoutBtn").onclick=()=>auth.signOut();
-
-// NAVIGATION
-document.querySelectorAll("[data-tab]").forEach(button=>{
- button.onclick=()=>{
-  document.querySelectorAll('[id^="tab-"]').forEach(section=>{
-   section.classList.add("hidden");
-  });
-  $("tab-"+button.dataset.tab).classList.remove("hidden");
- };
-});
-
-// LOAD PROJECTS
-async function loadProjects(){
- if(!currentWorkspace)return;
-
- const snapshot=await db
-  .collection("workspaces")
-  .doc(currentWorkspace)
-  .collection("projects")
-  .orderBy("createdAt","desc")
-  .get();
-
- $("projectCount").textContent=snapshot.size;
- $("projectsList").innerHTML="";
-
- snapshot.forEach(document=>{
-  const project=document.data();
-  const item=document.createElement("div");
-  item.className="item";
-
-  const heading=document.createElement("b");
-  heading.textContent=project.name||"Project";
-
-  const details=document.createElement("div");
-  details.className="small";
-  details.textContent=[
-   project.client,
-   project.deadline?"Deadline: "+project.deadline:"",
-   project.status
-  ].filter(Boolean).join(" • ");
-
-  item.append(heading,details);
-  $("projectsList").append(item);
+function showTab(tab){
+ ["home","projects","profile","owner"].forEach(t=>{
+  document.getElementById(t+"Tab").classList.toggle("hidden",t!==tab);
  });
+ if(tab==="projects") loadProjects();
+ if(tab==="profile") showProfile();
+ if(tab==="owner") loadOwnerStats();
 }
+function safeText(v){return String(v||"");}
 
-// ADD PROJECT
-$("addProjectBtn").onclick=async()=>{
+async function register(){
+ const type=document.getElementById("accountType").value;
+ const name=document.getElementById("regName").value.trim();
+ const company=document.getElementById("companyName").value.trim();
+ const email=document.getElementById("regEmail").value.trim().toLowerCase();
+ const password=document.getElementById("regPassword").value;
+
+ if(!name||!email||!password){message("Please complete your name, email and password.");return;}
+ if(type==="company"&&!company){message("Please enter your company name.");return;}
+ if(password.length<6){message("Password must have at least 6 characters.");return;}
+
+ let credential;
  try{
-  const name=$("projectName").value.trim();
-  if(!name)throw Error("Enter a project name.");
+  credential=await auth.createUserWithEmailAndPassword(email,password);
+  const user=credential.user;
+  const uid=user.uid;
+  const workspaceRef=db.collection("workspaces").doc();
+  const now=firebase.firestore.Timestamp.now();
+  const trialEnd=new Date();
+  trialEnd.setDate(trialEnd.getDate()+14);
 
-  await db.collection("workspaces")
-   .doc(currentWorkspace)
-   .collection("projects")
-   .add({
-    name,
-    client:$("projectClient").value.trim(),
-    deadline:$("projectDeadline").value||null,
-    status:"Planning",
-    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-    createdBy:auth.currentUser.uid
-   });
+  const profile={
+   uid:uid,
+   name:name,
+   email:email,
+   role:email===OWNER_EMAIL?"owner":(type==="company"?"company_admin":"engineer"),
+   accountType:type,
+   workspaceId:workspaceRef.id,
+   status:"active",
+   createdAt:now,
+   trialStartedAt:now,
+   trialEndsAt:firebase.firestore.Timestamp.fromDate(trialEnd),
+   subscriptionStatus:"trial"
+  };
 
-  $("projectName").value="";
-  $("projectClient").value="";
-  await loadProjects();
-  notice("Project added successfully.");
+  const workspace={
+   name:type==="company"?company:name+"'s workspace",
+   type:type,
+   ownerUid:uid,
+   createdBy:uid,
+   status:"active",
+   subscriptionStatus:"trial",
+   trialStartedAt:now,
+   trialEndsAt:firebase.firestore.Timestamp.fromDate(trialEnd),
+   createdAt:now
+  };
 
- }catch(error){
-  notice(error.message,true);
- }
-};
-
-// LOAD WORKSPACE
-async function loadWorkspace(user){
- try{
-  const profile=await db.collection("users").doc(user.uid).get();
-
-  if(!profile.exists){
-   throw Error("Account profile not found. Check backend deployment.");
-  }
-
-  const data=profile.data();
-  currentWorkspace=data.workspaceId;
-
-  if(!currentWorkspace)throw Error("Workspace not linked.");
-
-  const workspace=await db.collection("workspaces")
-   .doc(currentWorkspace).get();
-
-  if(!workspace.exists)throw Error("Workspace not found.");
-
-  const w=workspace.data();
-
-  $("workspaceName").textContent=w.name;
-  $("workspaceType").textContent=
-   w.type==="company"?"Engineering Company":"Individual Engineer";
-  $("subscription").textContent=w.subscriptionStatus||"Trial";
-  $("trialInfo").textContent=w.trialEndsAt?
-   "Trial ends: "+w.trialEndsAt.toDate().toLocaleDateString():"";
-  $("accountEmail").textContent=user.email;
-
-  const token=await user.getIdTokenResult(true);
-
-  if(token.claims.platformOwner===true){
-   $("ownerTab").classList.remove("hidden");
-  }else{
-   $("ownerTab").classList.add("hidden");
-  }
-
-  showApp();
-  await loadProjects();
-
- }catch(error){
-  notice(error.message,true);
-  showAuth();
- }
-}
-
-// OWNER PANEL
-$("refreshOwnerBtn").onclick=async()=>{
- try{
-  const result=await callFunction("ownerListWorkspaces");
-  $("ownerList").innerHTML="";
-
-  (result.workspaces||[]).forEach(workspace=>{
-   const item=document.createElement("div");
-   item.className="item";
-
-   const heading=document.createElement("b");
-   heading.textContent=workspace.name;
-
-   const info=document.createElement("p");
-   info.textContent=
-    workspace.ownerEmail+" | "+workspace.status+" | "+workspace.subscriptionStatus;
-
-   item.append(heading,info);
-
-   ["activate","suspend"].forEach(action=>{
-    const button=document.createElement("button");
-    button.className=action==="suspend"?"danger":"secondary";
-    button.textContent=action==="activate"?"Activate":"Suspend";
-
-    button.onclick=async()=>{
-     try{
-      await callFunction("ownerSetWorkspaceStatus",{
-       workspaceId:workspace.id,
-       status:action==="activate"?"active":"suspended"
-      });
-      notice("Customer account updated.");
-      $("refreshOwnerBtn").click();
-     }catch(error){
-      notice(error.message,true);
-     }
-    };
-
-    item.append(button);
-   });
-
-   $("ownerList").append(item);
+  const batch=db.batch();
+  batch.set(db.collection("users").doc(uid),profile);
+  batch.set(workspaceRef,workspace);
+  batch.set(workspaceRef.collection("members").doc(uid),{
+   uid:uid,email:email,name:name,role:"admin",status:"active",joinedAt:now
   });
-
+  await batch.commit();
+  message("Account and workspace created successfully.",true);
+  await loadUser(user);
  }catch(error){
-  notice(error.message,true);
+  console.error(error);
+  if(credential && credential.user){
+   message("Authentication account was created, but profile setup failed. Please do not register again. Error: "+error.message);
+  }else{
+   message(error.message||"Registration failed.");
+  }
  }
-};
+}
 
-// AUTHENTICATION STATE
+async function login(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ if(!email||!password){message("Enter your email and password.");return;}
+ try{
+  const result=await auth.signInWithEmailAndPassword(email,password);
+  await loadUser(result.user);
+ }catch(error){message(error.message||"Login failed.");}
+}
+
+async function resetPassword(){
+ const email=document.getElementById("loginEmail").value.trim();
+ if(!email){message("Enter your email address first.");return;}
+ try{
+  await auth.sendPasswordResetEmail(email);
+  message("Password reset email sent. Check your inbox.",true);
+ }catch(error){message(error.message);}
+}
+
+async function loadUser(user){
+ currentUser=user;
+ try{
+  const ref=db.collection("users").doc(user.uid);
+  const snap=await ref.get();
+  if(!snap.exists){
+   message("Account profile not found. Your Authentication account exists, but its Firestore profile is missing. Contact the platform administrator; do not register again.");
+   return;
+  }
+  currentProfile=snap.data();
+  workspaceId=currentProfile.workspaceId||null;
+  document.getElementById("authSection").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("welcome").textContent="Welcome, "+(currentProfile.name||user.email);
+  document.getElementById("accountInfo").textContent=user.email;
+  document.getElementById("typeStat").textContent=currentProfile.accountType||"—";
+  document.getElementById("trialStat").textContent=currentProfile.subscriptionStatus||"—";
+  document.getElementById("ownerButton").classList.toggle("hidden",user.email.toLowerCase()!==OWNER_EMAIL);
+  showTab("home");
+ }catch(error){message("Could not load your profile: "+error.message);}
+}
+
+async function addProject(){
+ if(!currentUser||!workspaceId){message("Your workspace is not available.");return;}
+ const name=document.getElementById("projectName").value.trim();
+ const location=document.getElementById("projectLocation").value.trim();
+ const description=document.getElementById("projectDescription").value.trim();
+ if(!name){message("Enter a project name.");return;}
+ try{
+  await db.collection("workspaces").doc(workspaceId).collection("projects").add({
+   name:name,location:location,description:description,
+   status:"active",createdBy:currentUser.uid,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  document.getElementById("projectName").value="";
+  document.getElementById("projectLocation").value="";
+  document.getElementById("projectDescription").value="";
+  message("Project saved successfully.",true);
+  loadProjects();
+ }catch(error){message("Could not save project: "+error.message);}
+}
+
+async function loadProjects(){
+ const list=document.getElementById("projectList");
+ list.textContent="Loading...";
+ if(!workspaceId){list.textContent="No workspace linked to this account.";return;}
+ try{
+  const snap=await db.collection("workspaces").doc(workspaceId)
+   .collection("projects").orderBy("createdAt","desc").get();
+  list.innerHTML="";
+  document.getElementById("projectCount").textContent=snap.size;
+  if(snap.empty){list.textContent="No projects have been added yet.";return;}
+  snap.forEach(doc=>{
+   const p=doc.data();
+   const div=document.createElement("div");
+   div.className="item";
+   const title=document.createElement("strong");
+   title.textContent=p.name||"Untitled project";
+   const detail=document.createElement("p");
+   detail.textContent=(p.location||"Location not provided")+" — "+(p.description||"No description");
+   div.append(title,detail);
+   list.appendChild(div);
+  });
+ }catch(error){list.textContent="Could not load projects: "+error.message;}
+}
+
+function showProfile(){
+ const p=currentProfile||{};
+ document.getElementById("profileDetails").textContent=
+  "Name: "+safeText(p.name)+" | Email: "+safeText(p.email)+
+  " | Role: "+safeText(p.role)+" | Account: "+safeText(p.accountType)+
+  " | Status: "+safeText(p.status);
+}
+
+async function loadOwnerStats(){
+ if(!currentUser||currentUser.email.toLowerCase()!==OWNER_EMAIL){
+  message("Owner access denied.");return;
+ }
+ const box=document.getElementById("ownerStats");
+ box.textContent="Loading statistics...";
+ try{
+  const snap=await db.collection("workspaces").get();
+  let trials=0,active=0;
+  snap.forEach(d=>{
+   const x=d.data();
+   if(x.subscriptionStatus==="trial")trials++;
+   if(x.status==="active")active++;
+  });
+  box.textContent="Total workspaces: "+snap.size+
+   " | Active workspaces: "+active+" | Trial workspaces: "+trials;
+ }catch(error){
+  box.textContent="Owner statistics unavailable: "+error.message+
+   ". Owner security rules and trusted backend setup are still required.";
+ }
+}
+
+async function logout(){
+ try{await auth.signOut();}
+ catch(error){message(error.message);}
+}
+
 auth.onAuthStateChanged(async user=>{
- if(!user){
-  currentWorkspace=null;
-  showAuth();
- }else{
-  await loadWorkspace(user);
+ if(user){await loadUser(user);}
+ else{
+  currentUser=null;currentProfile=null;workspaceId=null;
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("authSection").classList.remove("hidden");
  }
 });
 </script>
